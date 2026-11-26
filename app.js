@@ -1,19 +1,98 @@
 /**
  * ══════════════════════════════════════════════════════════════════
  * APPLICATION: Bhavya's MCP Nexus (app.js)
- * SUBSYSTEM: Model Context Protocol (MCP) Server, Marketplace & JSON-RPC Runner
- * 
- * CORE CAPABILITIES:
- * 1. Model Context Protocol Standard: Implements standard Anthropic / open MCP
- *    JSON-RPC 2.0 tool definitions, input schemas, and execution handlers.
- * 2. Pre-Built Enterprise Tools: Houses GitHub repo explorer, PostgreSQL query
- *    runner, Brave Web Search scraper, and filesystem inspector.
- * 3. Interactive Schema Inspector: Validates argument JSON payloads against
- *    JSON-Schema contracts before dispatch.
- * 4. Multi-Agent Interoperability: Exposes standardized tool endpoints so
- *    Bhavya's AI Assistant and AI Agent can invoke external APIs seamlessly.
+ * ARCHITECTURE: Bhavya's Multi-Agent Ecosystem Standard
+ *
+ * 📋 MASTER TABLE OF CONTENTS:
+ * 📍 [SECTION 1] - DOM ELEMENT BINDINGS & MCP SERVER REGISTRY
+ *    👉 MCP server roster, active tool tables, connection status indicators
+ *
+ * 📍 [SECTION 2] - PROTOCOL SCHEMA & JSON-RPC MESSAGE BRIDGE
+ *    👉 Model Context Protocol JSON-RPC parser, tool schema validator
+ *
+ * 📍 [SECTION 3] - GLOBAL ECOSYSTEM KEY BRIDGE & CLIENT CONNECTORS
+ *    👉 Universal key manager for MCP host models and external transports
+ *
+ * 📍 [SECTION 4] - AUTONOMOUS TOOL DISCOVERY & EXECUTION PIPELINE
+ *    👉 Discovers resources, prompts, and tools from registered MCP endpoints
+ *
+ * 📍 [SECTION 5] - SESSION TELEMETRY & LIVE CALL INSPECTOR
+ *    👉 Real-time payload visualizer, call latency logger, and error triager
+ *
+ * 📍 [SECTION 6] - UI EVENT LISTENERS, SHORTCUTS & SERVER CONTROLS
+ *    👉 Add server modal, Ctrl+Enter execute tool, Esc dismiss, and hotkeys
+ *
  * ══════════════════════════════════════════════════════════════════
  */
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL ECOSYSTEM KEY BRIDGE (Pillar 1: Single Source of Truth)
+// Resolves API keys across all 24 apps seamlessly from localStorage
+// ══════════════════════════════════════════════════════════════════
+function getGlobalApiKey(provider) {
+  if (!provider) return '';
+  const p = provider.toLowerCase().trim();
+  const direct = localStorage.getItem('bhavya_global_' + p + '_key');
+  if (direct) return direct;
+  if (p === 'gemini' || p === 'google') {
+    return localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('tutor_gemini_key') || '';
+  }
+  if (p === 'groq') {
+    return localStorage.getItem('bhavya_ai_groq_key') || localStorage.getItem('bhavya_groq_key') || localStorage.getItem('tutor_groq_key') || '';
+  }
+  if (p === 'openrouter') {
+    return localStorage.getItem('bhavya_ai_openrouter_key') || localStorage.getItem('bhavya_openrouter_key') || localStorage.getItem('tutor_openrouter_key') || '';
+  }
+  if (p === 'openai') {
+    return localStorage.getItem('bhavya_ai_openai_key') || localStorage.getItem('bhavya_openai_key') || localStorage.getItem('tutor_openai_key') || '';
+  }
+  if (p === 'anthropic') {
+    return localStorage.getItem('bhavya_ai_anthropic_key') || localStorage.getItem('tutor_anthropic_key') || '';
+  }
+  return localStorage.getItem('tutor_' + p + '_key') || '';
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL PRODUCTIVITY SHORTCUTS & SESSION PRESERVATION
+// Features: Ctrl+Enter (Execute), Esc (Stop/Dismiss), Draft Auto-Save
+// ══════════════════════════════════════════════════════════════════
+(function initEcosystemProductivity() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Auto-Draft Restore & Persistence
+    const draftKey = 'bhavya_draft_mcp_nexus';
+    const inputEl = document.getElementById('mcpToolInput') || document.querySelector('textarea, input[type="text"]');
+    if (inputEl) {
+      const savedDraft = localStorage.getItem(draftKey);
+      if (savedDraft && !inputEl.value) {
+        inputEl.value = savedDraft;
+      }
+      inputEl.addEventListener('input', () => {
+        localStorage.setItem(draftKey, inputEl.value);
+      });
+    }
+
+    // 2. Universal Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Ctrl+Enter or Cmd+Enter to execute primary action
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const btn = document.getElementById('btnExecuteMcpTool') || document.querySelector('.btn-primary, button[type="submit"]');
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
+      // Escape to close active modals
+      if (e.key === 'Escape') {
+        const closeBtn = document.querySelector('.modal.active .close, .modal-close, [data-dismiss="modal"]');
+        if (closeBtn) closeBtn.click();
+      }
+    });
+  });
+})();
+
 
 document.addEventListener('DOMContentLoaded', () => {
   const toolList = document.getElementById('toolList');
